@@ -15,6 +15,7 @@ export interface BankUserCreateInput {
 
 export interface Card {
         id: string;
+	userId: string;
         identifier: string;
         currencyCode: number;
         balance: number;

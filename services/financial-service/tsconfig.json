@@ -9,11 +9,13 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@common/*": ["../../packages/common/*"]
+      "@common/*": ["../../packages/common/*"],
+      "@bank/*": ["../bank-service/src/*"]
     }
   },
   "include": ["src"],
   "references": [
-    { "path": "../../packages/common" }
+    { "path": "../../packages/common" },
+    { "path": "../bank-service" }
   ]
 }

@@ -1,4 +1,6 @@
 import { Model, DataTypes, type Optional } from "sequelize";
+import { BankUserModel } from '@bank/db/models/bank-user.model'
+import { CardModel } from '@bank/db/models/card.model'
 import { sequelize } from "@/db/sequelize";
 import { Expense } from "@/types/expense-types";
 
@@ -26,8 +28,9 @@ ExpenseModel.init(
     {   
 
         userId: {
-             type: DataTypes.STRING,
+             type: DataTypes.UUID,
              allowNull: false,
+             defaultValue: DataTypes.UUIDV4
         },
         
         id: {
@@ -101,3 +104,15 @@ ExpenseModel.init(
     }
 );
 
+
+ExpenseModel.hasOne(BankUserModel, {
+    foreignKey: 'userId',
+    as: 'bank_users'
+});
+
+
+BankUserModel.hasMany(ExpenseModel, {
+    foreignKey: 'userId',
+    as: 'expenses',
+    onDelete: 'CASCADE'
+})

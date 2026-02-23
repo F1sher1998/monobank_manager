@@ -1,11 +1,21 @@
 import { z } from "@common/src";
 
-
 export const createBankUserSchema = z.object({
-    bankName: z.string().min(3),
-    apiKey: z.string(),
-    clientId: z.string()    
+        displayName: z.string(),
+        apiKey: z.string(),
+        clientId: z.string().optional()
+}) 
+
+export const bankUserIdParamsSchema = z.object({
+        id: z.string().uuid()
 })
 
+export const createCardSchema = z.object({
+        identifier: z.string(),
+        currencyCode: z.number(),
+        balance: z.number()
+})
 
-export type CreateBankUserBody = z.infer<typeof createBankUserSchema>;
+export const cardIdParamsSchema = z.object({
+        id: z.string().uuid()
+})

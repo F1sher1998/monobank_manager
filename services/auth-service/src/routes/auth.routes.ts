@@ -7,7 +7,7 @@ import { loginSchema, registerSchema, revokeSchema, refreshSchema } from "./auth
 
 export const authRouter: Router = Router()
 
-authRouter.post('_', validateRequest({ body: registerSchema.shape.body}), registerHandler)
+authRouter.post('/register', validateRequest({ body: registerSchema.shape.body}), registerHandler)
 authRouter.post('/login', validateRequest({ body: loginSchema.shape.body}), loginHandler)
 authRouter.post('/refresh', validateRequest({ body: refreshSchema.shape.body}), refreshHandler)
 authRouter.post('/revoke', validateRequest({ body: revokeSchema.shape.body}), revokeHandler)

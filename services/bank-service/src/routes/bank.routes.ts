@@ -1,11 +1,14 @@
 import { Router } from "express";
-import { createBankUserSchema } from "@/validation/bank-user.schema";
 import { asyncHandler, validateRequest } from "@common/src";
-import { createBankUser, getBankUser, getAllBankUsers } from "@/controllers/bank-user.controller";
+import { createBankUserSchema, cardIdParamsSchema, createCardSchema, bankUserIdParamsSchema,  } from "@/validation/bank-user.schema";
+import { createBankUser, getBankUser, getAllBankUsers, createCard, createMultipleCards } from "@/controllers/bank-user.controller";
 
 
 export const bankUserRoutes: Router = Router();
 
-bankUserRoutes.post('/', validateRequest({body: createBankUserSchema}), asyncHandler(createBankUser));
 bankUserRoutes.get('/', asyncHandler(getAllBankUsers));
-bankUserRoutes.get('/:id', asyncHandler(getBankUser));
+bankUserRoutes.get('/:id', validateRequest({params:}), asyncHandler(getBankUser));
+bankUserRoutes.get('/card/:id', validateRequest({params:}))
+bankUserRoutes.post('/', validateRequest({body: createBankUserSchema}), asyncHandler(createBankUser));
+bankUserRoutes.post('/card', validateRequest({body: createCardSchema}), asyncHandler(createCard))
+
