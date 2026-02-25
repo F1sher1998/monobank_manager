@@ -28,6 +28,27 @@ export const searchExpenseForPeriodSchema = z.object({
 });
 
 
+export const userDataSchema = z.object({
+        clientId: z.string(),
+        name: z.string(),
+        webHookUrl: z.string().optional(),
+        permissions: z.string(),
+        accounts: z.array(z.object({
+                id: z.string(),
+                sendId: z.string(),
+                balance: z.number(),
+                creditLimit: z.number(),
+                type: z.string(),
+                currencyCode: z.number(),
+                cashbackType: z.string(),
+                maskedPan: z.array(
+                        z.string()
+                ),
+                iban: z.string()
+        }))
+})
+
+
 export type SearchExpensePeriod = z.infer<typeof searchExpenseForPeriodSchema>;
 export type CreateExpenseBody = z.infer<typeof createExpenseSchema>;
 export type IdParams = z.infer<typeof idParamsSchema>

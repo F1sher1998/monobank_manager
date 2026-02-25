@@ -8,6 +8,7 @@ export interface BankUser {
 
 
 export interface BankUserCreateInput {
+	id: string;
 	apiKey: string;
 	clientId: string;
 	bankName: string;
@@ -23,55 +24,74 @@ export interface Card {
 }
 
 export interface CardCreateInput {
+	userId: string;
 	identifier: string;
 	currencyCode: number;
 	balance: number;
 }
 
 
-export interface Jar {
-        id: string;
-	sendId: string;
-	title: string;
-	description: string | null;
-	currencyCode: number;
-	balance: number;
-	goal: number;
+enum accountTypes {
+	'black',
+	'white',
+	'platinum',
+	'iron',
+	'fop',
+	'yellow',
+	'eAid'
 }
 
-export interface JarCreateInput {
-	title: string;
-	description?: string;
-	identifier: string;
-	currencyCode: number;
-	balance: number;
-	goal: number
+enum cashbackTypes {
+	'None',
+	'UAH',
+	'Miles'
 }
 
+export interface userData {
+	clientId: string,
+	name: string,
+	webHookUrl?: string | null,
+	permissions: string,
+	accounts: {
+		id: string,
+		sendId: string,
+		balance: BigInt64Array,
+		creditLimit: BigInt64Array,
+		type: accountTypes,
+		currencyCode: Int32Array,
+		cashbackType: cashbackTypes,
+		maskedPan: string[],
+		iban: string
+	}
+}
+
+
+export interface ExpensesRequest {
+	apiKey: string,
+	account: string,
+	from: string,
+	to: string
+}
 
 
 export interface Expense {
-	id: string;
-	time: Date;
-	description: string;
-	mcc: number;
-	amount: number;
-	currencyCode: number;
-	commissionRate: number;
-	cashback: number;
-	balance: number;
-	createdAt: Date;
-	updatedAt: Date;
+  id: string,
+  time: BigInt64Array,
+  description: string,
+  mcc: Int32Array,
+  originalMcc: Int32Array,
+  hold: boolean,
+  amount: BigInt64Array,
+  operationAmount: BigInt64Array,
+  currencyCode: Int32Array,
+  commissionRate: BigInt64Array,
+  cashbackAmount: BigInt64Array,
+  balance: BigInt64Array,
+  comment: string,
+  receiptId: string,
+  counterEdrpou: string,
+  counterIban: string,
+  counterName: string
 }
 
-
-export interface ExpenseCreateInput {
-	time: Date;
-	description: string;
-	mcc: number;
-	amount: number;
-	currencyCode: number;
-	commissionRate: number;
-	cashback: number;
-	balacne: number;
-}
+export type Expenses = Expense[]

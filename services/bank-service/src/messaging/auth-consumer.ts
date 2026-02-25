@@ -1,4 +1,4 @@
-import { AUTH_EVENT_EXCHANGE, BANK_USER_CREATED_ROUTING_KEY, type AuthBankUserPayloadEvent } from "@common/src";
+import { AUTH_EVENT_EXCHANGE, AUTH_BANK_USER_PAYLOAD_KEY, type AuthBankUserPayloadEvent } from "@common/src";
 import { connect, type Channel, type ChannelModel, type Connection, type ConsumeMessage, Replies} from "amqplib";
 import { bankUserService } from "@/services/bank-user.service";
 import { env } from "@/config/env";
@@ -50,7 +50,7 @@ export const startAuthEventConsumer = async () => {
 
         await ch.assertExchange(AUTH_EVENT_EXCHANGE, 'topic', { durable: true });
         const queue = await ch.assertQueue(QUEUE_NAME, {durable: true});
-        await ch.bindQueue(queue.queue, AUTH_EVENT_EXCHANGE, BANK_USER_CREATED_ROUTING_KEY);
+        await ch.bindQueue(queue.queue, AUTH_EVENT_EXCHANGE, AUTH_BANK_USER_PAYLOAD_KEY);
 
         const consumeHandler = (msg: ConsumeMessage | null) =>  {
                 if(!msg){

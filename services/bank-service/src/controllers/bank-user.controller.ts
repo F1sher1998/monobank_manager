@@ -1,13 +1,13 @@
-import { CreateBankUserBody } from "@/validation/bank-user.schema";
 import { createBankUserSchema } from "@/validation/bank-user.schema";
 import { bankUserService } from "@/services/bank-user.service";
 import { AsyncHandler } from "@common/src";
 import { HttpError } from "@common/src";
-import { CardCreateInput } from "@/types/bank-user.type";
+import { BankUserCreateInput, CardCreateInput, ExpensesRequest } from "@/types/bank-user.type";
+import { NetworkResources } from "node:inspector/promises";
 
 export const createBankUser: AsyncHandler = async(req, res, next) => {
         try{
-                const payload = req.body as CreateBankUserBody
+                const payload = req.body as BankUserCreateInput
                 const user = await bankUserService.createUser(payload);
 
                 res.status(201).json({ data: user })
@@ -40,7 +40,6 @@ export const getBankUser: AsyncHandler = async(req, res, next) => {
         }
 }
 
-
 export const createCard: AsyncHandler = async(req, res, next) => {
         try{
                 const payload = req.body as CardCreateInput;
@@ -51,8 +50,6 @@ export const createCard: AsyncHandler = async(req, res, next) => {
                 next(error)
         }
 }
-
-
 
 export const createMultipleCards: AsyncHandler = async(req, res, next) => {
         try{
@@ -65,14 +62,44 @@ export const createMultipleCards: AsyncHandler = async(req, res, next) => {
         }
 }
 
-
-
 export const findCardById: AsyncHandler = async(req, res, next) => {
         try{
                 const { id } = req.params as unknown as { id: string }
                 const card = await bankUserService.getCardById(id)
 
                 res.status(200).json({data: card})
+        }catch(error){
+                next(error)
+        }
+}
+
+export const findUserCards: AsyncHandler = async(req, res, next) => {
+        try{
+                const { id } = req.params as unknown as { id: string }
+                const cards = await bankUserService.getUserCards(id)
+
+                res.status(200).json({data: cards})
+        }catch(error){
+                next(error)
+        }
+}
+
+
+export const pullUserData: AsyncHandler = async(req, res, next) => {
+        try{
+                const { apiKey } = req.body as {apiKey: string}
+                const data = await bankUserService.pullUserData(apiKey)
+                res.status(200).json({data: data})
+        }catch(error){
+                next(error)
+        }
+}
+
+export const pullUserExpenses: AsyncHandler = async(req, res, next) => {
+        try{
+                const payload = req.body as ExpensesRequest
+                const data = await bankUserService.pullExpenseData(payload.apiKey, payload.account, payload.from, payload.to)
+                res.status(200).json({data: data})
         }catch(error){
                 next(error)
         }

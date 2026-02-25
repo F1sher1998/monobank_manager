@@ -30,4 +30,7 @@ export interface AuthBankUserPayload extends EventPayload {
 }
 
 
-export type AuthBankUserPayloadEvent = OutboundEvent<typeof AUTH_BANK_USER_PAYLOAD_KEY, AuthBankUserPayload>
+export type AuthBankUserPayloadEvent = OutboundEvent<
+typeof AUTH_BANK_USER_PAYLOAD_KEY, 
+AuthBankUserPayload
+>

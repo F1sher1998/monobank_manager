@@ -1,7 +1,7 @@
 import { Op, type WhereOptions } from "sequelize";
 
 import type { BankUser, BankUserCreateInput, CardCreateInput, Card } from "@/types/bank-user.type";
-import { HttpError, type AuthBankUserPayload, type BankUserCreatedPayload } from '@common/src';
+import { HttpError, type AuthBankUserPayload } from '@common/src';
 
 import { BankUserModel } from "@/db/models/bank-user.model";
 import { CardModel } from "@/db/models/card.model";
@@ -16,6 +16,8 @@ const toDomainBankUser = (model: BankUserModel): BankUser => ({
 
 
 export class BankUserRepository {
+
+/**  Bank User Functions  **/
     async create(data: BankUserCreateInput): Promise<BankUser>{
 	const user = await BankUserModel.create(data);
 	return toDomainBankUser(user)
@@ -46,6 +48,7 @@ export class BankUserRepository {
     }
 
 
+/** Card Functions */
     async createCard(payload: CardCreateInput): Promise<Card>{
 	const card = await CardModel.create(payload)
 	return card
@@ -62,6 +65,14 @@ export class BankUserRepository {
 		throw new HttpError(404, 'Card with this ID was not found')
 	}
 	return card
+    }
+
+    async findUserCards(id: string): Promise<Card[]>{
+	const cards = await CardModel.findAll({where: {userId: id}})
+	if(!cards){
+		throw new HttpError(404, 'This user doesnt have any cards yet')
+	}
+	return cards
     }
 }
 
