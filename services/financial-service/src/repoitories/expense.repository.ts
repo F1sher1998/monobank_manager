@@ -1,103 +1,66 @@
-// import {Op, type WhereOptions} from 'sequelize';
+import { Op, fn, col } from "sequelize";
 
-// import type { CreateUserInput, User } from '@/types/user';
-// import type { AuthUserRegisteredPayload } from '@common/src';
-
-// import { UserModel } from '@/db/models/user.model';
-
-// const toDomainUser = (model: UserModel): User => ({
-//         id: model.id,
-//         email: model.email,
-//         displayName: model.displayName,
-//         createdAt: model.createdAt,
-//         updatedAt: model.updatedAt,
-// });
-
-
-import { Op, type WhereOptions } from "sequelize";
-
-import type { ExpenseCreateInput, Expense } from "@/types/expense-types";
+import type { Expense, Expenses, ExpenseCreateInput, ExpensesCreateInput } from "@/types/expense-types";
 import { ExpenseModel } from "@/db";
-import { Where } from "sequelize/types/utils";
-
-
-
-const toDomainExpense = (model: ExpenseModel): Expense => ({
-        userId: model.userId,
-        id: model.id,
-        mcc: model.mcc,
-        description: model.description,
-        currencyCode: model.currencyCode,
-        cashback: model.cashback,
-        commissionRate: model.commissionRate,
-        balance: model.balance,
-        time: model.time,
-        amount: model.amount,
-        createdAt: model.createdAt,
-        updatedAt: model.updatedAt
-})
-
 
 
 
 export class ExpenseRepository{
-        async createSingleExpense(payload: ExpenseCreateInput){
+        async createSingleExpense(payload: ExpenseCreateInput): Promise<Expense>{
                 const expense = await ExpenseModel.create(payload)
-                return toDomainExpense(expense)
+                return expense
         }
 
-
-        async createMultipleExpenses(payload: ExpenseCreateInput[]):Promise<Expense[]> {
+        async createMultipleExpenses(payload: ExpensesCreateInput): Promise<Expenses>{
                 const expenses = await ExpenseModel.bulkCreate(payload)
                 return expenses
         }
 
-
-        async findExpenseById(id: string):Promise<Expense | null> {
-                const expense = await ExpenseModel.findByPk(id)
-                return expense? toDomainExpense(expense) : null
+        async findExpensesByMcc(mcc: string, userId: string, cardId: string){
+                const expenses = await ExpenseModel.findAll({where: {userId: userId, cardId: cardId, mcc: mcc}})
+                return expenses
         }
 
+        async findExpensesByFixedDate(userId: string, cardId: string, from: string, to: string){
+                const expenses = await ExpenseModel.findAll({where: {userId: userId, cardId: cardId, time: {[Op.gte]: from, [Op.lte]: to}}})
+                return expenses
+        }
 
-        async findAllExpensesForUser(userId: string):Promise<Expense[]> {
-                const expenses = await ExpenseModel.findAll({
-                        where: {
-                                userId: userId
-                        }
+        async findAllExpenses(userId:string, cardId: string){
+                const expenses = await ExpenseModel.findAll({where: {userId: userId, cardId: cardId}})
+                return expenses
+        }
+
+        async processExpensesAllTime(userId: string, cardId: string){
+                const minimumSpendValue = await ExpenseModel.min("amount", {where: {userId: userId, cardId: cardId}})
+                const maximumSpendValue = await ExpenseModel.max("amount", {where: {userId: userId, cardId: cardId}})
+                const totalTransactionsAmount = await ExpenseModel.count()
+                const totalTransactionValue = await ExpenseModel.sum('amount', {where: {userId: userId, cardId: cardId}})
+                const averageSpendValue = totalTransactionValue / totalTransactionsAmount
+                const mccFrequency = await ExpenseModel.findAll({where: {userId: userId, cardId: cardId}, attributes:
+                        ['mcc', [fn('COUNT', col('mcc')), 'total']],
+                        group: ['mcc'], 
+                        order: [[fn('COUNT', col('mcc')), 'DESC']]
                 });
-                return expenses;
+        }
+
+        async processExpensesForDate(userId: string, cardId: string, from: string, to: string){
+                const minimumSpendValue = await ExpenseModel.min("amount", {where: {userId: userId, cardId: cardId, time: {[Op.gte]: from, [Op.lte]: to}}})
+                const maximumSpendValue = await ExpenseModel.max("amount", {where: {userId: userId, cardId: cardId, time: {[Op.gte]: from, [Op.lte]: to}}})
+                const totalTransactionsAmount = await ExpenseModel.count({where: {userId: userId, cardId: cardId, time: {[Op.gte]: from, [Op.lte]: to}}})
+                const totalTransactionValue = await ExpenseModel.sum('amount', { where: {userId: userId, cardId: cardId, time: {[Op.gte]: from, [Op.lte]: to}}})
+                const averageSpendValue = totalTransactionsAmount / totalTransactionValue
+                const mccFrequency = await ExpenseModel.findAll({where: 
+                        { userId: userId, cardId: cardId, time: {[Op.gte]: from, [Op.lte]: to} },
+                        
+                        attributes:
+                        ['mcc', [fn('COUNT', col('mcc')), 'total']],
+                                group: ['mcc'], 
+                                order: [[fn('COUNT', col('mcc')), 'DESC']]
+                });
         }
 
 
-        async findExpensesForFixedPeriod(userId: string, from: Date, to: Date): Promise<Expense[]>{
-                const expenses = await ExpenseModel.findAll({
-                        where:{
-                                createdAt: {
-                                        [Op.gte]: from,
-                                        [Op.lte]: to
-                                },
-                                userId: {
-                                        [Op.eq]: userId
-                                }
-                        }
-                })
-                return expenses
-        }
-
-
-        async findExpensesForFlexiblePeriod(userId: string, from: Date): Promise<Expense[]>{
-                const expenses = await ExpenseModel.findAll({
-                        where: {
-                                createdAt:{
-                                        [Op.gte]: from
-                                },
-                                userId:{
-                                        [Op.eq]: userId
-                                }
-                        }
-                })
-                return expenses
-        }
 }
 
 export const expenseRepository = new ExpenseRepository()

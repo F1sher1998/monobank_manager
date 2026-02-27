@@ -1,34 +1,65 @@
-export interface BankUser {
-        id: string;
-	apiKey: string;
-        bankName: string;
-        createdAt: Date;
-        updatedAt: Date;
-}
+// export interface BankUser {
+//         id: string;
+// 	apiKey: string;
+//         bankName: string;
+//         createdAt: Date;
+//         updatedAt: Date;
+// }
 
 
-export interface BankUserCreateInput {
-	id: string;
-	apiKey: string;
-	clientId: string;
-	bankName: string;
-}
+// export interface BankUserCreateInput {
+// 	id: string;
+// 	apiKey: string;
+// 	clientId: string;
+// 	bankName: string;
+// }
 
-export interface Card {
-        id: string;
-	userId: string;
-        identifier: string;
-        currencyCode: number;
-        balance: number;
-	updatedAt: Date;
-}
+// export interface Card {
+//         id: string;
+// 	userId: string;
+//         identifier: string;
+//         currencyCode: number;
+//         balance: number;
+// 	updatedAt: Date;
+// }
+
+// export interface CardCreateInput {
+// 	userId: string;
+// 	identifier: string;
+// 	currencyCode: number;
+// 	balance: number;
+// }
+
 
 export interface CardCreateInput {
-	userId: string;
-	identifier: string;
-	currencyCode: number;
-	balance: number;
+	id: string,
+	sendId: string,
+	balance: BigInt64Array,
+	creditLimit: BigInt64Array,
+	type: accountTypes,
+	currencyCode: Int32Array,
+	cashbackType: cashbackTypes,
+	maskedPan: string[],
 }
+
+export type CardsCreateInput = CardCreateInput[]
+
+
+export interface Card {
+	userId: string,
+	id: string,
+	sendId: string,
+	balance: BigInt64Array,
+	creditLimit: BigInt64Array,
+	type: accountTypes,
+	currencyCode: Int32Array,
+	cashbackType: cashbackTypes,
+	maskedPan: string[],
+	createdAt: Date,
+	updatedAt: Date
+}
+
+export type Cards = Card[]
 
 
 enum accountTypes {
@@ -61,10 +92,9 @@ export interface userData {
 		currencyCode: Int32Array,
 		cashbackType: cashbackTypes,
 		maskedPan: string[],
-		iban: string
-	}
+	},
+	iban: string
 }
-
 
 export interface ExpensesRequest {
 	apiKey: string,
@@ -72,7 +102,6 @@ export interface ExpensesRequest {
 	from: string,
 	to: string
 }
-
 
 export interface Expense {
   id: string,

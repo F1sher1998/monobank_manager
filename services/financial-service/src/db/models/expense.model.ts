@@ -9,30 +9,33 @@ export type ExpenseCreationAttributes = Optional<Expense, 'id' | 'createdAt' | '
 
 
 export class ExpenseModel extends Model<Expense, ExpenseCreationAttributes> implements Expense {
-    declare id: string;
+    declare cardId: string;
     declare userId: string;
-    declare mcc: number;
-    declare description: string; 
-    declare currencyCode: number;
-    declare cashback: number;
-    declare commissionRate: number;
-    declare balance: number;
-    declare time: Date;
-    declare amount: number;
+    declare uniqueId: string;
+    declare id: string;
+    declare time: BigInt64Array<ArrayBufferLike>;
+    declare description: string;
+    declare mcc: Int32Array<ArrayBufferLike>;
+    declare originalMcc: Int32Array<ArrayBufferLike>;
+    declare hold: boolean;
+    declare amount: BigInt64Array<ArrayBufferLike>;
+    declare operationAmount: BigInt64Array<ArrayBufferLike>;
+    declare currencyCode: Int32Array<ArrayBufferLike>;
+    declare commissionRate: BigInt64Array<ArrayBufferLike>;
+    declare cashbackAmount: BigInt64Array<ArrayBufferLike>;
+    declare balance: BigInt64Array<ArrayBufferLike>;
+    declare comment: string;
+    declare receiptId: string;
+    declare counterEdrpou: string;
+    declare counterIban: string;
+    declare counterName: string;
     declare createdAt: Date;
     declare updatedAt: Date;
 }
 
 
 ExpenseModel.init(
-    {   
-
-        userId: {
-             type: DataTypes.UUID,
-             allowNull: false,
-             defaultValue: DataTypes.UUIDV4
-        },
-        
+    {
         id: {
             type: DataTypes.UUID,
             allowNull: false,
@@ -40,8 +43,23 @@ ExpenseModel.init(
             defaultValue: DataTypes.UUIDV4
         },
 
-        mcc: {
-            type: DataTypes.INTEGER,
+        uniqueId: {
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
+
+        userId: {
+            type: DataTypes.UUID,
+            allowNull: false,
+        },
+
+        cardId: {
+            type: DataTypes.UUID,
+            allowNull: false,
+        },
+
+        time: {
+            type: DataTypes.BIGINT,
             allowNull: false,
         },
 
@@ -50,39 +68,75 @@ ExpenseModel.init(
             allowNull: false,
         },
 
+        mcc: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+        },
+
+        originalMcc: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+        },
+
+        hold: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false,
+        },
+
+        amount: {
+            type: DataTypes.BIGINT,
+            allowNull: false,
+        },
+
+        operationAmount: {
+            type: DataTypes.BIGINT,
+            allowNull: false,
+        },
+
         currencyCode: {
             type: DataTypes.INTEGER,
             allowNull: false,
         },
 
-        cashback: {
-            type: DataTypes.DECIMAL(10, 2),
+        commissionRate: {
+            type: DataTypes.BIGINT,
             allowNull: false,
-            defaultValue: 0
         },
 
-        commissionRate: {
-            type: DataTypes.DECIMAL(10, 2),
+        cashbackAmount: {
+            type: DataTypes.BIGINT,
             allowNull: false,
-            defaultValue: 0
         },
 
         balance: {
-            type: DataTypes.DECIMAL(15, 2),
+            type: DataTypes.BIGINT,
             allowNull: false,
-            defaultValue: 0
         },
-        
-        time: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW
+
+        comment: {
+            type: DataTypes.STRING,
+            allowNull: true,
         },
-        
-        amount: {
-            type: DataTypes.DECIMAL(15, 2),
-            allowNull: false,
-            defaultValue: 0
+
+        receiptId: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
+
+        counterEdrpou: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
+
+        counterIban: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
+
+        counterName: {
+            type: DataTypes.STRING,
+            allowNull: true,
         },
 
         createdAt: {
@@ -91,16 +145,15 @@ ExpenseModel.init(
             defaultValue: DataTypes.NOW
         },
 
-        updatedAt: {	
+        updatedAt: {
             type: DataTypes.DATE,
             allowNull: false,
-            defaultValue: DataTypes.NOW	
-        }
+            defaultValue: DataTypes.NOW
+        },
     },
     {
         sequelize,
-        tableName: 'expenses',
-        modelName: 'Expense'
+        tableName: 'expenses'
     }
 );
 
@@ -111,8 +164,21 @@ ExpenseModel.hasOne(BankUserModel, {
 });
 
 
+ExpenseModel.hasOne(CardModel, {
+    foreignKey: 'cardId',
+    as: 'card'
+});
+
+
+CardModel.hasMany(ExpenseModel, {
+    foreignKey: 'cardId',
+    as: 'expenses',
+    onDelete: 'CASCADE'
+});
+
+
 BankUserModel.hasMany(ExpenseModel, {
     foreignKey: 'userId',
     as: 'expenses',
     onDelete: 'CASCADE'
-})
+});

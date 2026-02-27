@@ -16,39 +16,11 @@ export class BankUserModel extends Model<BankUser, BankUserCreationAttributes> i
 
 
 BankUserModel.init({
-    id: {
-	type: DataTypes.UUID,
-	allowNull: false,
-	primaryKey: true,
-	defaultValue: DataTypes.UUIDV4
-    },
+	userId: {
+		type: DataTypes.UUID,
+		allowNull: false,
+		defaultValue: DataTypes.UUIDV4
+	},
 
-    apiKey: {
-	type: DataTypes.STRING,
-	allowNull: false,
-	unique: true,
-    },
-
-
-    bankName: {
-	type: DataTypes.STRING,
-	allowNull: false,
-	unique: false,
-    },
-
-    createdAt: {
-	type: DataTypes.DATE,
-	allowNull: false,
-	defaultValue: DataTypes.NOW
-    },
-
-    updatedAt: {	
-	type: DataTypes.DATE,
-	allowNull: false,
-	defaultValue: DataTypes.NOW
-    },
-    },
-    {
-	sequelize, tableName: 'bank_users'
-    },
-);
+	id: 
+});
